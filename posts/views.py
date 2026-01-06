@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.db.models import Q 
-from .models import Category, Post, Author
+from .models import Category, Post, Author,Tag
 
 def get_author(user):
     qs = Author.objects.filter(user=user)
@@ -18,6 +18,18 @@ def homepage (request):
         'categories':categories,
     }
     return render(request, 'homepage.html',context)
+
+from django.shortcuts import render
+from .models import Tag  # Modelləri daxil edirik [cite: 15]
+
+def tags_list(request):
+    query = request.GET.get('q')
+    if query:
+        all_tags = Tag.objects.filter(name__icontains=query)
+    else:
+        all_tags = Tag.objects.all()
+    
+    return render(request, 'tags.html', {'taglar': all_tags, 'query': query})
 
 def post (request,slug):
     post = Post.objects.get(slug = slug)
